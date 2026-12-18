@@ -1,7 +1,7 @@
 # Desktop launcher, diagnostics CLI and optional offline development fixtures.
 
 add_executable(cabbird_cli apps/cli/main.cpp)
-set_target_properties(cabbird_cli PROPERTIES OUTPUT_NAME "cabbird-cli")
+set_target_properties(cabbird_cli PROPERTIES OUTPUT_NAME "special-kibo-markers-cli")
 target_include_directories(cabbird_cli PRIVATE include)
 target_compile_definitions(cabbird_cli PRIVATE ${CABBIRD_DEFS})
 target_compile_options(cabbird_cli PRIVATE /W3 /EHsc)
@@ -14,7 +14,7 @@ add_executable(cabbird_plugin_tool
     src/plugin/semver.cpp
     src/repository/artifact_bundle.cpp
     src/repository/artifact_crypto.cpp)
-set_target_properties(cabbird_plugin_tool PROPERTIES OUTPUT_NAME "cabbird-plugin")
+set_target_properties(cabbird_plugin_tool PROPERTIES OUTPUT_NAME "special-kibo-markers-plugin")
 target_include_directories(cabbird_plugin_tool PRIVATE include)
 target_compile_definitions(cabbird_plugin_tool PRIVATE ${CABBIRD_DEFS})
 target_compile_options(cabbird_plugin_tool PRIVATE /W4 /EHsc)
@@ -48,7 +48,7 @@ target_link_libraries(cabbird_platform_preview PRIVATE
       d3d11 dxgi dxguid dwmapi shell32
 )
 cabbird_add_runtime_resources(cabbird_preview_runtime_resources
-    "$<TARGET_FILE_DIR:cabbird_platform_preview>/Cabbird")
+    "$<TARGET_FILE_DIR:cabbird_platform_preview>/SpecialKiboMarkers")
 add_dependencies(cabbird_platform_preview cabbird_preview_runtime_resources)
 
 add_executable(cabbird_inject src/injector/main.cpp)
@@ -73,7 +73,7 @@ add_executable(cabbird_launcher WIN32
     ${CABBIRD_IMGUI_WIN32_SOURCES}
 )
 set_target_properties(cabbird_launcher PROPERTIES
-    OUTPUT_NAME "CabbirdLauncher"
+    OUTPUT_NAME "SpecialKiboMarkers"
     CXX_STANDARD 20
     CXX_STANDARD_REQUIRED ON
 )
@@ -97,10 +97,10 @@ target_link_libraries(cabbird_launcher PRIVATE
 
 target_link_options(cabbird_launcher PRIVATE
     /MANIFESTUAC:NO)
-cabbird_add_runtime_resources(cabbird_runtime_resources "$<TARGET_FILE_DIR:cabbird_launcher>")
+cabbird_add_runtime_resources(cabbird_runtime_resources "$<TARGET_FILE_DIR:cabbird_launcher>/SpecialKiboMarkers")
 add_dependencies(cabbird_launcher cabbird_runtime_resources)
 
 # Preserve the original CLI product-name usage check.
 add_test(NAME cabbird_cli_usage COMMAND cabbird_cli)
 set_tests_properties(cabbird_cli_usage PROPERTIES
-    PASS_REGULAR_EXPRESSION "cabbird-cli --pid" TIMEOUT 300)
+    PASS_REGULAR_EXPRESSION "special-kibo-markers-cli --pid" TIMEOUT 300)

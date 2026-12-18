@@ -106,7 +106,30 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --install .build/windows-vs2022 --config RelWithDebInfo --prefix .build/ci-artifacts/tools --component Tools
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $plugins = @(Get-ChildItem .build/ci-artifacts/runtime/Cabbird/plugins -Directory)
+          if (!(Test-Path .build/ci-artifacts/runtime/SpecialKiboMarkers.exe) -or
+              !(Test-Path .build/ci-artifacts/runtime/SpecialKiboMarkers/SpecialKiboMarkers.Core.dll)) {
+            throw 'Special Kibo Markers launcher or Core is missing.'
+          }
+          $launcher = Get-Item .build/ci-artifacts/runtime/SpecialKiboMarkers.exe
+          if ($launcher.VersionInfo.ProductName -ne 'Special Kibo Markers' -or
+              $launcher.VersionInfo.OriginalFilename -ne 'SpecialKiboMarkers.exe') {
+            throw 'Launcher product metadata does not match the application identity.'
+          }
+          $ini = Get-Content .build/ci-artifacts/runtime/SpecialKiboMarkers/cabbird.ini -Raw
+          if ($ini -notmatch '(?m)^PipePrefix=SpecialKiboMarkers\r?$') {
+            throw 'The runtime diagnostics pipe prefix is incorrect.'
+          }
+          $help = & .build/ci-artifacts/tools/special-kibo-markers-cli.exe --help
+          if ($LASTEXITCODE -ne 0 -or ($help -join "`n") -notmatch 'SpecialKiboMarkers-<pid>') {
+            throw 'The diagnostics CLI does not advertise the runtime pipe.'
+          }
+          $headers = & dumpbin /headers .build/ci-artifacts/runtime/SpecialKiboMarkers/SpecialKiboMarkers.Core.dll
+          if ($LASTEXITCODE -ne 0 -or
+              ($headers -join "`n") -notmatch '(?im)^\s*0+\s+\[\s*0+\]\s+RVA \[size\] of Thread Storage Directory' -or
+              ($headers -join "`n") -match '(?im)^\s*\.tls\s+name') {
+            throw 'Core must not contain a TLS directory or section.'
+          }
+          $plugins = @(Get-ChildItem .build/ci-artifacts/runtime/SpecialKiboMarkers/plugins -Directory)
           if ($plugins.Count -ne 1 -or $plugins[0].Name -ne 'SpecialKiboMarkers') {
             throw 'Runtime must contain only the SpecialKiboMarkers plugin package.'
           }
@@ -117,16 +140,24 @@ jobs:
         if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v4
         with:
-          name: cabbird-runtime-windows-x64
+          name: special-kibo-markers-runtime-windows-x64
           path: .build/ci-artifacts/runtime
           if-no-files-found: error
       - name: Upload CI tools
         if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v4
         with:
-          name: cabbird-tools-windows-x64
+          name: special-kibo-markers-tools-windows-x64
           path: .build/ci-artifacts/tools
           if-no-files-found: error
+      - name: Validate release packaging
+        if: github.ref_type != 'tag'
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path .build/windows-vs2022/CMakeCache.txt -Pattern '^CABBIRD_RELEASE_VERSION:STRING=(.+)$').Matches.Groups[1].Value
+          if (!$version) { throw 'Configured release version is missing.' }
+          ./tools/package_release.ps1 -BuildDirectory .build/windows-vs2022 -Version $version -Configuration RelWithDebInfo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Package runtime, SDK, tools and symbols
         if: github.ref_type == 'tag'
         shell: pwsh
@@ -137,16 +168,16 @@ jobs:
         with:
           name: release-archives
           path: |
-            .build/release/Cabbird-*-runtime.zip
-            .build/release/Cabbird-*-sdk.zip
-            .build/release/Cabbird-*-tools.zip
+            .build/release/SpecialKiboMarkers-*-runtime.zip
+            .build/release/SpecialKiboMarkers-*-sdk.zip
+            .build/release/SpecialKiboMarkers-*-tools.zip
           if-no-files-found: error
       - name: Upload debug symbols
         if: github.ref_type == 'tag'
         uses: actions/upload-artifact@v4
         with:
-          name: cabbird-symbols-windows-x64
-          path: .build/release/Cabbird-*-symbols.zip
+          name: special-kibo-markers-symbols-windows-x64
+          path: .build/release/SpecialKiboMarkers-*-symbols.zip
           if-no-files-found: error
   release:
     if: github.ref_type == 'tag'
@@ -186,16 +217,16 @@ jobs:
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
-            .build/release/Cabbird-*-runtime.zip
-            .build/release/Cabbird-*-sdk.zip
-            .build/release/Cabbird-*-tools.zip
+            .build/release/SpecialKiboMarkers-*-runtime.zip
+            .build/release/SpecialKiboMarkers-*-sdk.zip
+            .build/release/SpecialKiboMarkers-*-tools.zip
       - name: Publish runtime, SDK and tools
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            .build/release/Cabbird-*-runtime.zip
-            .build/release/Cabbird-*-sdk.zip
-            .build/release/Cabbird-*-tools.zip
+            .build/release/SpecialKiboMarkers-*-runtime.zip
+            .build/release/SpecialKiboMarkers-*-sdk.zip
+            .build/release/SpecialKiboMarkers-*-tools.zip
           fail_on_unmatched_files: true
           body_path: CHANGES.md
       - name: Announce release on Discord
@@ -203,7 +234,7 @@ jobs:
         continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          DISCORD_RELEASE_NAME: Cabbird ${{ github.ref_name }}
+          DISCORD_RELEASE_NAME: Special Kibo Markers ${{ github.ref_name }}
           DISCORD_RELEASE_URL: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.ref_name }}
         with:
           script: |

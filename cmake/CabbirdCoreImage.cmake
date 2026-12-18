@@ -15,7 +15,7 @@ target_compile_definitions(cabbird_core_image PRIVATE ${CABBIRD_DEFS}
     IMGUI_IMPL_WIN32_DISABLE_GAMEPAD)
 target_compile_options(cabbird_core_image PRIVATE $<$<COMPILE_LANGUAGE:C,CXX>:/W3 /EHsc>)
 set_target_properties(cabbird_core_image PROPERTIES
-    OUTPUT_NAME "Cabbird.Core"
+    OUTPUT_NAME "SpecialKiboMarkers.Core"
     PREFIX ""
     SUFFIX ".dll"
 )

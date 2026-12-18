@@ -15,7 +15,7 @@ param(
 # deterministically, emit an SPDX SBOM per component, then verify every checksum -- and
 # what changed is only the names: Anomaly -> Cabbird, the four components are this tree's
 # (GameRuntime/SDK/Tools/Symbols), and the plugin PDB mapping points at
-# Cabbird/plugins/<Package>/plugin.dll.
+# SpecialKiboMarkers/plugins/<Package>/plugin.dll.
 #
 # The two checks worth keeping are the ones that fail loudly on a wrong release rather
 # than shipping one: the project version in CMakeCache.txt must equal the version being
@@ -146,19 +146,19 @@ New-Item -ItemType Directory -Force -Path $sbomDirectory | Out-Null
 $packages = @(
     [pscustomobject]@{
         InstallComponent = 'GameRuntime'; Component = 'Runtime'; Slug = 'runtime'
-        Name = "Cabbird-$Version-runtime"
+        Name = "SpecialKiboMarkers-$Version-runtime"
     },
     [pscustomobject]@{
         InstallComponent = 'SDK'; Component = 'SDK'; Slug = 'sdk'
-        Name = "Cabbird-$Version-sdk"
+        Name = "SpecialKiboMarkers-$Version-sdk"
     },
     [pscustomobject]@{
         InstallComponent = 'Tools'; Component = 'Tools'; Slug = 'tools'
-        Name = "Cabbird-$Version-tools"
+        Name = "SpecialKiboMarkers-$Version-tools"
     },
     [pscustomobject]@{
         InstallComponent = 'Symbols'; Component = 'Symbols'; Slug = 'symbols'
-        Name = "Cabbird-$Version-symbols"
+        Name = "SpecialKiboMarkers-$Version-symbols"
     }
 )
 
@@ -191,7 +191,7 @@ foreach ($component in @('Runtime', 'SDK', 'Tools')) {
             $relative = [IO.Path]::GetRelativePath(
                 $stages[$component], $_.FullName).Replace('\', '/')
             $pdbName = if ($component -eq 'Runtime' -and
-                $relative -match '(?i)^Cabbird/plugins/([^/]+)/plugin\.dll$') {
+                $relative -match '(?i)^SpecialKiboMarkers/plugins/([^/]+)/plugin\.dll$') {
                 "$($Matches[1]).pdb"
             } else {
                 "$($_.BaseName).pdb"

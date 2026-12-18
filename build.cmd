@@ -70,7 +70,7 @@ if errorlevel 1 exit /b %errorlevel%
 echo Installing GameRuntime to "%PACKAGE_DIR%"
 "%CMAKE%" --install "%BUILD_DIR%" --config RelWithDebInfo --prefix "%PACKAGE_DIR%" --component GameRuntime
 if errorlevel 1 exit /b %errorlevel%
-echo Launcher: "%PACKAGE_DIR%\CabbirdLauncher.exe"
+echo Launcher: "%PACKAGE_DIR%\SpecialKiboMarkers.exe"
 if /i not "%STAGE_ALL%"=="ON" exit /b 0
 "%CMAKE%" --install "%BUILD_DIR%" --config RelWithDebInfo --prefix "%BUILD_DIR%\package\tools" --component Tools
 if errorlevel 1 exit /b %errorlevel%

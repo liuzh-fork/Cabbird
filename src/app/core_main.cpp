@@ -1225,7 +1225,7 @@ cabbird::RuntimeStartContext BuildStartContext(const CabbirdStartInfo& start_inf
     if (start_info.runtime_root != nullptr && start_info.runtime_root[0] != L'\0') {
         result.runtime_root = start_info.runtime_root;
     } else if (start_info.bootstrap_module != nullptr) {
-        result.runtime_root = ModuleDirectory(start_info.bootstrap_module) / CABBIRD_TEXT(L"Cabbird");
+        result.runtime_root = ModuleDirectory(start_info.bootstrap_module) / CABBIRD_TEXT(L"SpecialKiboMarkers");
     } else {
         result.runtime_root = ModuleDirectory(g_core_module);
     }

@@ -546,7 +546,7 @@ std::filesystem::path LauncherConfigurationPath(
     try {
         return payload_root.empty()
             ? std::filesystem::path{}
-            : payload_root.lexically_normal() / CABBIRD_TEXT(L"CabbirdLauncher.json");
+            : payload_root.lexically_normal() / CABBIRD_TEXT(L"SpecialKiboMarkers.json");
     } catch (...) {
         return {};
     }

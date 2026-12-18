@@ -1,7 +1,5 @@
 #include <Windows.h>
 
-#include "cabbird/pipe_identity.hpp"
-
 #include <algorithm>
 #include <array>
 #include <cerrno>
@@ -37,11 +35,11 @@ std::optional<std::string> Utf8(std::wstring_view value) {
 // Keep the local help aligned with Analyzer::Execute. The runtime's help command
 // describes the commands provided by the version loaded in the selected process.
 constexpr char kUsageText[] =
-    "cabbird-cli - one-shot client for the Cabbird runtime diagnostics pipe\n"
+    "special-kibo-markers-cli - one-shot client for the Special Kibo Markers diagnostics pipe\n"
     "\n"
     "usage:\n"
-    "  cabbird-cli --pid <pid> <command> [arguments...]\n"
-    "  cabbird-cli --help\n"
+    "  special-kibo-markers-cli --pid <pid> <command> [arguments...]\n"
+    "  special-kibo-markers-cli --help\n"
     "\n"
     "output contract:\n"
     "  For --pid commands, stdout is exactly one UTF-8 JSON reply line, for example\n"
@@ -55,9 +53,9 @@ constexpr char kUsageText[] =
     "  The command plus its final newline must fit in 64 KiB.\n"
     "\n"
     "target:\n"
-    "  --pid <pid>   PID of the process hosting the Cabbird runtime.\n"
-    "                The pipe is \\\\.\\pipe\\LOCAL\\Cabbird-<pid>; [Analyzer] PipePrefix\n"
-    "                must be Cabbird. Use the same Windows user/logon session as the runtime.\n"
+    "  --pid <pid>   PID of the process hosting the Special Kibo Markers runtime.\n"
+    "                The pipe is \\\\.\\pipe\\LOCAL\\SpecialKiboMarkers-<pid>; [Analyzer]\n"
+    "                PipePrefix must be SpecialKiboMarkers. Use the same Windows session.\n"
     "                The runtime creates its pipe for an ordinary, non-elevated console.\n"
     "\n"
     "commands:\n"
@@ -119,30 +117,13 @@ constexpr char kUsageText[] =
     "  5   response read, empty response or stdout write failed\n"
     "\n"
     "typical read-only discovery:\n"
-    "  cabbird-cli --pid 1234 ping\n"
-    "  cabbird-cli --pid 1234 status\n"
-    "  cabbird-cli --pid 1234 plugins\n"
-    "  cabbird-cli --pid 1234 modules\n"
-    "  cabbird-cli --pid 1234 profile\n";
+    "  special-kibo-markers-cli --pid 1234 ping\n"
+    "  special-kibo-markers-cli --pid 1234 status\n"
+    "  special-kibo-markers-cli --pid 1234 plugins\n"
+    "  special-kibo-markers-cli --pid 1234 modules\n"
+    "  special-kibo-markers-cli --pid 1234 profile\n";
 void Usage(std::ostream& stream) { stream << kUsageText; }
 
-
-std::wstring TargetImagePath(DWORD process_id, DWORD& error) {
-    error = ERROR_SUCCESS;
-    const HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, process_id);
-    if (process == nullptr) {
-        error = GetLastError();
-        return {};
-    }
-    std::wstring path(32768, L'\0');
-    DWORD size = static_cast<DWORD>(path.size());
-    const BOOL queried = QueryFullProcessImageNameW(process, 0, path.data(), &size);
-    if (queried == FALSE) error = GetLastError();
-    CloseHandle(process);
-    if (queried == FALSE) return {};
-    path.resize(size);
-    return path;
-}
 
 bool WriteRequest(const HANDLE pipe, const std::string_view request, DWORD& error) {
     const DWORD request_size = static_cast<DWORD>(request.size());
@@ -220,15 +201,7 @@ int wmain(int argc, wchar_t** argv) {
         return 2;
     }
     request.push_back('\n');
-    DWORD query_error{};
-    const std::wstring target_image = TargetImagePath(pid, query_error);
-    if (query_error == ERROR_ACCESS_DENIED) {
-        std::cerr << "process query failed: " << query_error << '\n';
-        std::cerr << "hint: access denied; the target process belongs to a higher integrity "
-                     "level, or to another Windows user\n";
-        return 3;
-    }
-    const std::wstring pipe_name = cabbird::BuildDerivedPipeName(target_image, pid);
+    const std::wstring pipe_name = L"\\\\.\\pipe\\LOCAL\\SpecialKiboMarkers-" + std::to_wstring(pid);
     const std::string pipe_name_utf8 = Utf8(pipe_name).value_or(std::string{});
     HANDLE pipe = INVALID_HANDLE_VALUE;
     DWORD pipe_error = ERROR_FILE_NOT_FOUND;

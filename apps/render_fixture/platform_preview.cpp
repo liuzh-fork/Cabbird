@@ -97,7 +97,7 @@ int PreviewFrameLimit() {
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     const auto palette = cabbird::ParseCabbirdUiPalette(PreviewPaletteArgument());
     cabbird::SetCabbirdUiPalette(palette);
-    const auto root = ExecutableDirectory() / L"Cabbird";
+    const auto root = ExecutableDirectory() / L"SpecialKiboMarkers";
     auto config = cabbird::AnalyzerConfig::Load(root / L"cabbird.ini");
     const auto locale = cabbird::ResolveUserLocale(config.platform_language);
     cabbird::PlatformDiagnostics diagnostics;
