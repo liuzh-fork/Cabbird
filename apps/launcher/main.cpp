@@ -65,7 +65,7 @@ constexpr int kLogoResourceId = 101;
 constexpr int kIconResourceId = 201;
 constexpr float kCaptionHeight = 64.0f;
 constexpr float kLauncherCanvasWidth = 800.0f;
-constexpr float kLauncherCanvasHeight = 600.0f;
+constexpr float kLauncherCanvasHeight = 800.0f;
 constexpr float kLauncherBandTop = 0.0f;
 constexpr float kModeHeight = 76.0f;
 constexpr float kLaunchActionRowBottom = 82.0f;
@@ -1119,6 +1119,12 @@ public:
 
     void SetToggleKey(const std::uint32_t key) {
         Queue(cabbird::MessageId::LauncherStatusSavingSettings, [this, key] {
+            const auto config = unitymem::AnalyzerConfig::Load(
+                runtime_directory_ / CABBIRD_TEXT(L"cabbird.ini"));
+            if (key == VK_F9 || key == config.platform_hide_all_key) {
+                PublishMessage(cabbird::MessageId::LauncherHotkeyUnavailable, MessageKind::Error);
+                return;
+            }
             if (!SaveToggleKeyImpl(key)) {
                 PublishSettingsFailure("menu toggle preference could not be written");
                 return;
@@ -1891,7 +1897,7 @@ std::optional<std::uint32_t> g_launcher_captured_hotkey;
 
 bool IsLauncherHotkeyModifier(const std::uint32_t key) noexcept {
     return key == VK_SHIFT || key == VK_CONTROL || key == VK_MENU ||
-        key == VK_LCONTROL ||
+        key == VK_LSHIFT || key == VK_RSHIFT || key == VK_LCONTROL ||
         key == VK_RCONTROL || key == VK_LMENU || key == VK_RMENU;
 }
 
@@ -2655,7 +2661,6 @@ void DrawLauncherPaths(HWND window, const LauncherActions& actions,
 
 void DrawStartupSettings(const LauncherSnapshot& snapshot,
     const cabbird::Translator& translator) {
-    ImGui::TextColored(LauncherMutedInk(), "%s", Text(translator, cabbird::MessageId::LauncherSectionSettings));
     ImGui::AlignTextToFramePadding();
     ImGui::TextUnformatted(Text(translator, cabbird::MessageId::LauncherSettingMenuToggle));
     ImGui::SameLine(ImGui::GetContentRegionMax().x - Scale(190.0f));
@@ -2752,6 +2757,7 @@ void DrawLaunchMode(HWND window, const LauncherActions& actions, const LauncherS
         actions.set_compatibility_mode(compatibility_mode);
     }
     ImGui::EndDisabled();
+    DrawStartupSettings(snapshot, translator);
     DrawProcessOverview(actions, snapshot, translator);
     ImGui::EndChild();
     // A Japanese client that is not installed yet has no game process to attach to:

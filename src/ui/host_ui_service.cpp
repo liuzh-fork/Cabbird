@@ -442,7 +442,7 @@ int CABBIRD_CALL BeginWindow(
     ImGuiWindow* const existing = ImGui::FindWindowByName(text.c_str());
     if (!management_shell) {
         window_flags |= ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoScrollbar |
-            ImGuiWindowFlags_NoScrollWithMouse;
+            ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_AlwaysAutoResize;
         if (existing == nullptr) {
             const auto* saved = ImGui::FindWindowSettingsByID(ImHashStr(text.c_str()));
             const float collapsed_height =

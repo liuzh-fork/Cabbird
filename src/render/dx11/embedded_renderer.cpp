@@ -810,11 +810,12 @@ void RenderEmbedded(IDXGISwapChain* swap_chain, UINT flags) {
             std::chrono::steady_clock::now() - prepare_lock_started);
     }
 
-    unsigned toggle_key = VK_INSERT;
+    unsigned toggle_key = state->config.platform_toggle_key;
     unsigned hide_all_key = state->config.platform_hide_all_key;
     if (state->diagnostics.settings_snapshot) {
         const auto settings = state->diagnostics.settings_snapshot();
         if (settings.ready) {
+            toggle_key = settings.values.input_menu_toggle;
             hide_all_key = settings.values.input_hide_all_toggle;
         }
     }
@@ -866,9 +867,15 @@ void RenderEmbedded(IDXGISwapChain* swap_chain, UINT flags) {
     {
         const auto prepare_started = sampled ? std::chrono::steady_clock::now()
                                              : std::chrono::steady_clock::time_point{};
-        SynchronizeHostFontScale(*state);
         state->plugins->PrepareUiResources();
         PreparePlatformUiResources();
+        if (ImGui::GetIO().FontGlobalScale != 2.0f &&
+            !ApplyCabbirdUiFontScale(2.0f)) {
+            ReportEmbeddedGate(*state, "could not select the enlarged UI font");
+            ImGui::GetIO().FontGlobalScale = 2.0f;
+            ApplyCabbirdUiStyle();
+        }
+        SynchronizeHostFontScale(*state);
         if (sampled) {
             state->performance.Record(
                 EmbeddedPerformanceStage::RenderPrepareLocked,

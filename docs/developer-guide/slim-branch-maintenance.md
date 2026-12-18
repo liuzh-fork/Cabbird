@@ -6,7 +6,7 @@
 
 - 源码、内建目标和运行包只保留 `SpecialKiboMarkers`；保留其 manifest、locales、profile 及构建所需的宿主、SDK 和公共组件
 - 插件自动启用，游戏内不显示使用须知或插件管理外壳
-- 游戏内 `Insert` 显示或隐藏窗口，窗口关闭按钮隐藏界面，`F9` 保留插件扫描功能
+- 游戏内默认 `Insert` 显示或隐藏窗口，可在启动器修改快捷键并在下次启动游戏生效；窗口关闭按钮隐藏界面，`F9` 保留插件扫描功能
 - 启动器保留客户端、路径和启动操作，不提供完整设置入口，也不自动更新到上游完整版本
 - Windows Actions 构建并验证单插件运行包；构建通过不等于已验证游戏内功能
 - 产品名为 `Special Kibo Markers`，启动器、数据目录、启动配置、诊断管道和发行包使用独立名称；产物不做 Windows 数字签名
@@ -22,7 +22,7 @@
 | `src/plugin/plugin_enablement.cpp` | `Resolve` 默认选中目标 ID，其他 ID 不作为本版插件启用 | 结合上游依赖解析变更检查；现有依赖解析仍可能启用必需依赖，不能把它当作安全沙箱。目标 manifest 新增插件依赖时先评估单插件约束 |
 | `plugins/SpecialKiboMarkers/` | 启动时注册并打开窗口 | 合并插件功能、兼容数据和本地化更新，保留窗口恢复行为；服务调用、生命周期及配置持久化应随上游合同一起更新 |
 | `src/ui/platform_host.cpp` | 不显示使用须知或管理外壳 | 合并生命周期和资源修复，避免恢复须知或管理界面 |
-| `src/render/dx11/embedded_renderer.cpp`、`src/ui/host_ui_service.cpp` | `Insert` 切换全局隐藏状态；窗口关闭改为隐藏 | 保留输入捕获、渲染及窗口生命周期修复，并确认隐藏后能重新打开。`Insert` 在嵌入渲染路径固定，不再采用菜单键设置 |
+| `src/render/dx11/embedded_renderer.cpp`、`src/ui/host_ui_service.cpp` | 可配置快捷键切换全局隐藏状态；窗口关闭改为隐藏，窗口自动适应内容 | 保留输入捕获、渲染及窗口生命周期修复，并确认隐藏后能重新打开 |
 | `apps/launcher/main.cpp` | 只露出启动流程；不自动检查更新 | 同步启动、客户端识别和错误处理修复，避免恢复设置入口或上游自动更新 |
 | `.github/workflows/windows.yml` | 检查 i18n、Profile、唯一插件目录及 DLL，上传运行包 | 保留检查，同时合并工具链和工作流修复；标签 `v*` 仍会触发发布流程，打标签前先确认发布目标和权限 |
 | 启动器、Core、CMake 安装和发布脚本 | `SpecialKiboMarkers.exe`、`SpecialKiboMarkers/SpecialKiboMarkers.Core.dll` 和独立启动配置 | 保持启动器解析路径、资源安装、插件包、PDB 和发布清单一致；保留原版共用的进程级 Core 互斥，避免向同一游戏进程加载两个宿主 |

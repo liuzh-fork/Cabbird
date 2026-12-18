@@ -469,6 +469,7 @@ CABBIRD_I18N_MESSAGE(LauncherSettingCloseAfterAttach, "launcher.setting.close_af
 CABBIRD_I18N_MESSAGE(LauncherSettingCompatibilityMode, "launcher.setting.compatibility_mode")
 CABBIRD_I18N_MESSAGE(LauncherSettingPressKey, "launcher.setting.press_key")
 CABBIRD_I18N_MESSAGE(LauncherSettingEscapeHint, "launcher.setting.escape_hint")
+CABBIRD_I18N_MESSAGE(LauncherHotkeyUnavailable, "launcher.setting.hotkey_unavailable")
 CABBIRD_I18N_MESSAGE(LauncherChooseGameDirectory, "launcher.action.choose_game_directory")
 CABBIRD_I18N_MESSAGE(LauncherChooseUnityLauncher, "launcher.action.choose_unity_launcher")
 CABBIRD_I18N_MESSAGE(LauncherDialogGameDirectory, "launcher.dialog.game_directory")

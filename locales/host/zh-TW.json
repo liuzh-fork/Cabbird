@@ -473,6 +473,7 @@
     "launcher.setting.compatibility_mode": "相容模式（不安全）",
     "launcher.setting.press_key": "請按一個鍵...",
     "launcher.setting.escape_hint": "按 Escape 取消",
+    "launcher.setting.hotkey_unavailable": "此按鍵已用於掃描或隱藏介面",
     "launcher.action.choose_game_directory": "選擇遊戲目錄",
     "launcher.action.choose_unity_launcher": "選擇官方啟動器",
     "launcher.dialog.game_directory": "選擇包含 {0} 的目錄",

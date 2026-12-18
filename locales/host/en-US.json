@@ -473,6 +473,7 @@
     "launcher.setting.compatibility_mode": "Compatibility mode (unsafe)",
     "launcher.setting.press_key": "Press a key...",
     "launcher.setting.escape_hint": "Press Escape to cancel",
+    "launcher.setting.hotkey_unavailable": "This key is reserved for scanning or hiding the interface",
     "launcher.action.choose_game_directory": "Choose game directory",
     "launcher.action.choose_unity_launcher": "Choose official launcher",
     "launcher.dialog.game_directory": "Select the directory containing {0}",
