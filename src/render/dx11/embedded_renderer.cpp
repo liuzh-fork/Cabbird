@@ -825,12 +825,11 @@ void RenderEmbedded(IDXGISwapChain* swap_chain, UINT flags) {
             std::chrono::steady_clock::now() - prepare_lock_started);
     }
 
-    unsigned toggle_key = state->config.platform_toggle_key;
+    unsigned toggle_key = VK_INSERT;
     unsigned hide_all_key = state->config.platform_hide_all_key;
     if (state->diagnostics.settings_snapshot) {
         const auto settings = state->diagnostics.settings_snapshot();
         if (settings.ready) {
-            toggle_key = settings.values.input_menu_toggle;
             hide_all_key = settings.values.input_hide_all_toggle;
         }
     }
@@ -840,15 +839,8 @@ void RenderEmbedded(IDXGISwapChain* swap_chain, UINT flags) {
         cabbird::SetHostUiAllHidden(!cabbird::HostUiAllHidden());
     }
     if (hotkeys.toggle_menu) {
-        const bool expanding = cabbird::HostUiMenusCollapsed();
-        cabbird::SetHostUiMenusCollapsed(!expanding);
-        // The shell's own close button marks the management window closed, and
-        // that state is persisted. Collapsing is not the same as closing, so a
-        // hotkey that only flipped the collapse flag could never bring a closed
-        // shell back -- not in that session and not in any later one, because
-        // start-up reads the persisted state and collapses again. Reopening here
-        // is what makes the hotkey a way back in.
-        if (expanding) static_cast<void>(RevealPlatformUi());
+        cabbird::SetHostUiAllHidden(!cabbird::HostUiAllHidden());
+        cabbird::SetHostUiMenusCollapsed(false);
     }
     static_cast<void>(ApplyHostUiManagementExpansionRequest());
 

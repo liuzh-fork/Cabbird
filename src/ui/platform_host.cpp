@@ -1161,6 +1161,7 @@ public:
         // Set before the early returns: it must answer while the shell is closed.
         const bool notice_pending = NoticeGateClosed();
         cabbird::SetHostUiPluginDrawSuppressed(notice_pending);
+        if (!notice_pending) return;
         // Every session must accept the notice before the shell can be hidden.
         if (notice_pending && !notice_revealed_) {
             notice_revealed_ = true;

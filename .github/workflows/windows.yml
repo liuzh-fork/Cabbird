@@ -12,6 +12,7 @@ on:
   pull_request:
     paths-ignore:
       - '**/*.md'
+  workflow_dispatch:
 
 jobs:
   build:
@@ -71,6 +72,13 @@ jobs:
           }
           cmake @arguments
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Validate Special Kibo Markers package data
+        shell: pwsh
+        run: |
+          ./tools/check_plugin_i18n.ps1 -Plugin SpecialKiboMarkers
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tools/check_plugin_profiles.ps1 -Plugin SpecialKiboMarkers
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Save dependency sources
         if: steps.dependency-sources.outputs.cache-hit != 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         uses: actions/cache/save@v4
@@ -92,11 +100,19 @@ jobs:
           path: .build/sccache
           key: ${{ steps.sccache-cache.outputs.cache-primary-key }}
       - name: Stage CI runtime and tools
-        if: github.ref_type != 'tag'
         shell: pwsh
         run: |
           cmake --install .build/windows-vs2022 --config RelWithDebInfo --prefix .build/ci-artifacts/runtime --component GameRuntime
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --install .build/windows-vs2022 --config RelWithDebInfo --prefix .build/ci-artifacts/tools --component Tools
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $plugins = @(Get-ChildItem .build/ci-artifacts/runtime/Cabbird/plugins -Directory)
+          if ($plugins.Count -ne 1 -or $plugins[0].Name -ne 'SpecialKiboMarkers') {
+            throw 'Runtime must contain only the SpecialKiboMarkers plugin package.'
+          }
+          if (!(Test-Path ($plugins[0].FullName + '/plugin.dll'))) {
+            throw 'SpecialKiboMarkers plugin.dll is missing.'
+          }
       - name: Upload CI runtime
         if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v4

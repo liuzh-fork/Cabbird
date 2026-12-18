@@ -464,7 +464,7 @@ CabbirdStatusV1 CABBIRD_CALL Load(const CabbirdHostApiV1* host, void** output) n
             !c->metadata || !c->metadata->resolve_method || !c->metadata->resolve_instance_field ||
             !c->lifecycle || !c->lifecycle->register_stop_cleanup || !c->lifecycle->unregister_stop_cleanup ||
             !c->ui || !c->ui->text || !c->ui->text_wrapped || !c->ui->checkbox || !c->ui->button_enabled || !c->ui->same_line ||
-            !c->windows || !c->windows->register_window || !c->windows->release_window ||
+            !c->windows || !c->windows->register_window || !c->windows->release_window || !c->windows->set_open ||
             !c->windows->state || !c->windows->begin || !c->windows->end ||
             !c->input || !c->input->register_hotkey || !c->input->release_hotkey)
             return LoadFailure(*c, stage, Status(CABBIRD_STATUS_V1_UNAVAILABLE));
@@ -497,6 +497,8 @@ CabbirdStatusV1 CABBIRD_CALL Start(void* user) noexcept {
         window.maximum_width = 8192; window.maximum_height = 8192; window.default_open = 1;
         const auto status = c.windows->register_window(c.windows->user, &window, &c.window);
         if (!Succeeded(status)) return status;
+        const auto opened = c.windows->set_open(c.windows->user, c.window, 1);
+        if (!Succeeded(opened)) return opened;
         CabbirdHotkeySpecV1 hotkey{sizeof(hotkey)};
         hotkey.id = StringView("special-kibo-markers.scan"); hotkey.virtual_key = VK_F9;
         c.hotkeyBound.store(Succeeded(c.input->register_hotkey(c.input->user, &hotkey, OnScan, &c, &c.hotkey)));

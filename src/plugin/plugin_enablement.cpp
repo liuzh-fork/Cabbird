@@ -134,11 +134,9 @@ PluginEnablementStore::Resolve(const PluginCatalogSnapshot& catalog) const {
     std::map<std::string, PluginEnablementDecision, std::less<>> decisions;
     for (const auto& entry : catalog.Entries()) {
         if (!entry.manifest) continue;
-        const auto configured = state_.plugins.find(entry.manifest->id);
+        const bool enabled = entry.manifest->id == "cabbird.special-kibo-markers";
         decisions[entry.manifest->id] = {
-            configured == state_.plugins.end() ? state_.default_enabled : configured->second,
-            configured != state_.plugins.end(),
-            configured == state_.plugins.end() ? "enablement default" : "enablement override"};
+            enabled, false, enabled ? "built-in plugin" : "not included in this edition"};
     }
     bool changed = true;
     while (changed) {

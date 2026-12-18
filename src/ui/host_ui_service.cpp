@@ -338,7 +338,7 @@ bool DrawPluginWindowChrome(
                 Offset(origin, close_x + kPluginWindowActionSize, 6.0F + kPluginWindowActionSize)),
             CABBIRD_TEXT("#CABBIRD_PLUGIN_WINDOW_CLOSE").c_str(), PluginWindowChromeGlyph::Close,
             open != nullptr ? "Close window" : "This window cannot be closed", open != nullptr)) {
-        *open = 0;
+        SetHostUiAllHidden(true);
     }
     ImGui::PopClipRect();
 

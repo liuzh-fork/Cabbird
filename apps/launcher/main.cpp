@@ -2601,19 +2601,10 @@ int ClientIndex(const cabbird::launcher::AzurPromiliaClient client) noexcept {
 
 void DrawLauncherModes(LauncherMode& mode, const LauncherActions& actions,
     const LauncherSnapshot& snapshot, const cabbird::Translator& translator) {
+    static_cast<void>(mode);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, Scale(16.0f, 9.0f));
     ImGui::BeginChild("LauncherModes", {0.0f, Scale(kModeHeight)},
         ImGuiChildFlags_AlwaysUseWindowPadding, ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar);
-    const std::array labels{Text(translator, cabbird::MessageId::LauncherModeLaunch),
-        Text(translator, cabbird::MessageId::LauncherModeSettings)};
-    cabbird::glass::SegmentedOptions options;
-    options.height = 54.0f; options.padding_x = 32.0f; options.scale = g_launcher_dpi_scale;
-    int selected = static_cast<int>(mode);
-    if (cabbird::glass::SegmentedControl("launcher-modes", labels, selected, options)) {
-        mode = static_cast<LauncherMode>(selected);
-        g_launcher_hotkey_capture = false;
-    }
-    ImGui::SameLine(0.0f, Scale(12.0f));
     const std::array clients{Text(translator, cabbird::MessageId::LauncherClientMainlandChina),
         Text(translator, cabbird::MessageId::LauncherClientJapan),
         Text(translator, cabbird::MessageId::LauncherClientGlobal)};
@@ -2626,21 +2617,6 @@ void DrawLauncherModes(LauncherMode& mode, const LauncherActions& actions,
     if (cabbird::glass::SegmentedControl("launcher-client", clients, client, client_options)) {
         actions.select_client(kClientOrder[static_cast<std::size_t>(client)]);
         g_launcher_hotkey_capture = false;
-    }
-    if (snapshot.update.phase == LauncherUpdatePhase::Available &&
-        !snapshot.update.remote_version.empty()) {
-        ImGui::SameLine(0.0f, Scale(12.0f));
-        ImGui::SetCursorPosY(ImGui::GetCursorPosY() +
-            (options.height * g_launcher_dpi_scale - ButtonHeight(38.0f)) * 0.5f);
-        LauncherChipStyle style;
-        style.tint = ImVec4(1.0f, 0.639f, 0.102f, 1.0f);
-        style.tint_strength = 0.86f;
-        style.ink = ThemeColor(unitymem::CabbirdUiTheme().inverse_text);
-        if (LauncherChip(Format(translator, cabbird::MessageId::LauncherUpdateAvailable,
-                {snapshot.update.remote_version}).c_str(),
-                ImVec2(0.0f, ButtonHeight(38.0f)), true, style)) {
-            g_update_prompt_requested = true;
-        }
     }
     ImGui::EndChild();
     ImGui::PopStyleVar();
@@ -3596,14 +3572,12 @@ void DrawLauncher(HWND window, Graphics& graphics, const LauncherSnapshot& snaps
     } else DrawSettingsMode(window, actions, snapshot, translator);
     ImGui::EndChild(); ImGui::PopStyleVar();
     DrawLauncherThemeImages(graphics, snapshot.theme_layout, origin, size, true);
-    DrawUpdatePrompt(actions, snapshot, translator);
     ImGui::End(); ImGui::PopStyleVar();
 }
 
 int DrawLauncher(HWND window, Graphics& graphics, LauncherController& controller,
     LauncherMode& mode, const cabbird::Translator& translator) {
     controller.PollProcesses();
-    controller.AutoCheckUpdates();
     const auto snapshot = controller.Snapshot();
     DrawLauncher(window, graphics, snapshot, ActionsFor(controller), mode,
         snapshot.translator != nullptr ? *snapshot.translator : translator);
