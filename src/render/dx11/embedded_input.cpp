@@ -385,12 +385,12 @@ cabbird::InputUiCaptureState CurrentUiCapture() noexcept {
         return capture;
     }
     const ImGuiIO& io = ImGui::GetIO();
-    capture.flags = cabbird::ToFlags(cabbird::InputCaptureFlag::Mouse);
-    if (io.WantCaptureKeyboard) {
-        capture.flags |= cabbird::ToFlags(cabbird::InputCaptureFlag::Keyboard);
+    if (SystemCursorVisible() && io.WantCaptureMouse) {
+        capture.flags |= cabbird::ToFlags(cabbird::InputCaptureFlag::Mouse);
     }
-    if (io.WantTextInput || io.WantCaptureKeyboard) {
-        capture.flags |= cabbird::ToFlags(cabbird::InputCaptureFlag::Text);
+    if (io.WantTextInput) {
+        capture.flags |= cabbird::ToFlags(cabbird::InputCaptureFlag::Keyboard) |
+            cabbird::ToFlags(cabbird::InputCaptureFlag::Text);
     }
     // This runs both immediately after NewFrame and after every plugin has
     // closed its windows. Use global queries so capture is valid without a
@@ -494,13 +494,10 @@ LRESULT CALLBACK EmbeddedWindowProc(HWND window, UINT message, WPARAM wparam, LP
         // never owns input. The menu gate therefore precedes all ImGui flags.
         const bool menus_expanded = cabbird::HostUiMenusCaptureMouse();
         const ImGuiIO& io = ImGui::GetIO();
-        const bool capture_mouse = menus_expanded;
-        const bool capture_keyboard = menus_expanded && io.WantCaptureKeyboard;
-        // WantTextInput is the explicit desktop/mobile text-input signal. On
-        // desktop ImGui versions it is commonly false for InputText, while
-        // WantCaptureKeyboard is true, so accept either signal for text.
-        const bool capture_text = menus_expanded &&
-            (io.WantTextInput || io.WantCaptureKeyboard);
+        const bool cursor_visible = SystemCursorVisible();
+        const bool capture_mouse = menus_expanded && cursor_visible && io.WantCaptureMouse;
+        const bool capture_keyboard = menus_expanded && io.WantTextInput;
+        const bool capture_text = menus_expanded && io.WantTextInput;
         const bool mouse_message = IsMouseMessage(message);
         const auto raw_type = message == WM_INPUT ? RawInputType(lparam) : std::nullopt;
         const bool raw_mouse = raw_type == RIM_TYPEMOUSE;
@@ -517,7 +514,8 @@ LRESULT CALLBACK EmbeddedWindowProc(HWND window, UINT message, WPARAM wparam, LP
             return ForwardToGameWindowProc(state, window, message, wparam, lparam);
         }
 
-        if (capture_mouse && (mouse_message || raw_mouse)) {
+        if (menus_expanded && cursor_visible &&
+            (message == WM_MOUSEMOVE || (capture_mouse && (mouse_message || raw_mouse)))) {
             static_cast<void>(ImGui_ImplWin32_WndProcHandler(
                 window, message, wparam, lparam));
         }

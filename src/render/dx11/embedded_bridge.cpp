@@ -740,7 +740,7 @@ void RunEmbeddedPlatform(
     state.diagnostics.performance_probe_enabled = [&performance = state.performance]() noexcept {
         return performance.Enabled();
     };
-    cabbird::SetHostUiMenusCollapsed(!config.platform_visible);
+    cabbird::SetHostUiMenusCollapsed(false);
     state.plugins = plugin_owner.get();
     state.plugin_owner = plugin_owner;
     state.plugins_loaded = true;

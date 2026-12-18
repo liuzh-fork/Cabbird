@@ -64,12 +64,9 @@ using Microsoft::WRL::ComPtr;
 constexpr int kLogoResourceId = 101;
 constexpr int kIconResourceId = 201;
 constexpr float kCaptionHeight = 64.0f;
-// Anomaly's shell canvas and transparent band for the launcher's sticker.
-constexpr float kLauncherCanvasWidth = 1280.0f;
-constexpr float kLauncherCanvasHeight = 860.0f;
-// naiwa.launcher.json places the first opaque sticker row 63.28 px above
-// the canvas; six more pixels keep its top off the window border.
-constexpr float kLauncherBandTop = 69.3f;
+constexpr float kLauncherCanvasWidth = 800.0f;
+constexpr float kLauncherCanvasHeight = 600.0f;
+constexpr float kLauncherBandTop = 0.0f;
 constexpr float kModeHeight = 76.0f;
 constexpr float kLaunchActionRowBottom = 82.0f;
 constexpr float kLaunchActionRowHeight = 62.0f;
@@ -2248,8 +2245,8 @@ LRESULT WINAPI WindowProc(HWND window, UINT message, WPARAM wparam, LPARAM lpara
         auto* limits = reinterpret_cast<MINMAXINFO*>(lparam);
         cabbird::launcher::ConstrainMaximizedToWorkArea(window, *limits);
         limits->ptMinTrackSize = {
-            static_cast<LONG>(Scale(720.0f)),
-            static_cast<LONG>(Scale(560.0f) + Scale(kLauncherBandTop))};
+            static_cast<LONG>(Scale(600.0f)),
+            static_cast<LONG>(Scale(480.0f) + Scale(kLauncherBandTop))};
         return 0;
     }
     case WM_SYSCOMMAND:
@@ -3527,8 +3524,7 @@ void DrawLauncher(HWND window, Graphics& graphics, const LauncherSnapshot& snaps
         AdjustLauncherStartupPosition(window);
     }
     UploadLauncherTheme(graphics, snapshot.theme_layout);
-    const float surface_alpha = snapshot.theme_layout != nullptr && snapshot.theme_layout->HasBackground() &&
-            graphics.theme_background != nullptr ? snapshot.theme_layout->layout.surface_opacity : 1.0f;
+    const float surface_alpha = 1.0f;
     const bool surface_changed = cabbird::GetCabbirdUiSurfaceAlpha() != surface_alpha;
     if (surface_changed) cabbird::SetCabbirdUiSurfaceAlpha(surface_alpha);
     const bool custom_changed = wanted_palette == unitymem::CabbirdUiPalette::Custom &&
@@ -3540,7 +3536,6 @@ void DrawLauncher(HWND window, Graphics& graphics, const LauncherSnapshot& snaps
         graphics.redraw_required = true;
     }
     const auto& io = ImGui::GetIO();
-    // Anomaly's canvas excludes the transparent band where the sticker overhangs.
     const float band_top = Scale(kLauncherBandTop);
     ImGui::SetNextWindowPos(ImVec2(0.0f, band_top));
     ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y - band_top));
@@ -3550,11 +3545,8 @@ void DrawLauncher(HWND window, Graphics& graphics, const LauncherSnapshot& snaps
         ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse |
         ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoBackground);
     const ImVec2 origin = ImGui::GetWindowPos(), size = ImGui::GetWindowSize();
-    if (snapshot.theme_layout == nullptr) {
-        ImGui::GetWindowDrawList()->AddRectFilled(origin, {origin.x + size.x, origin.y + size.y},
-            ImGui::GetColorU32(ThemeColor(cabbird::CabbirdUiSurfaceColor())), Scale(20.0f));
-    }
-    DrawLauncherThemeImages(graphics, snapshot.theme_layout, origin, size, false);
+    ImGui::GetWindowDrawList()->AddRectFilled(origin, {origin.x + size.x, origin.y + size.y},
+        ImGui::GetColorU32(ThemeColor(cabbird::CabbirdUiSurfaceColor())), Scale(20.0f));
     cabbird::glass::CaptureBackdrop(ImGui::GetWindowDrawList());
     DrawLauncherTitleBar(window, graphics);
     DrawLauncherModes(mode, actions, snapshot, translator);
@@ -3571,7 +3563,6 @@ void DrawLauncher(HWND window, Graphics& graphics, const LauncherSnapshot& snaps
         DrawLaunchMode(window, actions, snapshot, translator);
     } else DrawSettingsMode(window, actions, snapshot, translator);
     ImGui::EndChild(); ImGui::PopStyleVar();
-    DrawLauncherThemeImages(graphics, snapshot.theme_layout, origin, size, true);
     ImGui::End(); ImGui::PopStyleVar();
 }
 

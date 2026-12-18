@@ -84,9 +84,13 @@ void CaptureImGuiSettings(EmbeddedState& state) noexcept {
 void FeedPolledInput(const EmbeddedState& state) noexcept {
     if (state.window == nullptr) return;
     ImGuiIO& io = ImGui::GetIO();
+    const bool cursor_visible = SystemCursorVisible();
     POINT cursor{};
-    if (GetCursorPos(&cursor) && ScreenToClient(state.window, &cursor)) {
+    if (cursor_visible && GetCursorPos(&cursor) && ScreenToClient(state.window, &cursor)) {
         io.AddMousePosEvent(static_cast<float>(cursor.x), static_cast<float>(cursor.y));
+    } else {
+        const float off_screen = -(std::numeric_limits<float>::max)();
+        io.AddMousePosEvent(off_screen, off_screen);
     }
     const bool foreground = GetForegroundWindow() == state.window;
     io.AddFocusEvent(foreground);
@@ -99,7 +103,7 @@ void FeedPolledInput(const EmbeddedState& state) noexcept {
         {VK_LBUTTON, 0}, {VK_RBUTTON, 1}, {VK_MBUTTON, 2},
         {VK_XBUTTON1, 3}, {VK_XBUTTON2, 4}}};
     for (const PolledButton& button : buttons) {
-        const bool down = (GetAsyncKeyState(button.virtual_key) & 0x8000) != 0;
+        const bool down = cursor_visible && (GetAsyncKeyState(button.virtual_key) & 0x8000) != 0;
         io.AddMouseButtonEvent(button.imgui_button, down);
     }
 }
@@ -215,37 +219,18 @@ bool RebuildPluginUiDevice(EmbeddedState& state) noexcept {
 
 void UpdateMenuCursor(EmbeddedState& state, bool active) {
     ImGuiIO& io = ImGui::GetIO();
-    io.MouseDrawCursor = active;
+    io.MouseDrawCursor = false;
     if (active) {
         io.ConfigFlags &= ~ImGuiConfigFlags_NoMouse;
     } else {
         io.ConfigFlags |= ImGuiConfigFlags_NoMouse;
     }
-    if (active) {
-        if (!state.menu_cursor_active) {
-            io.ClearEventsQueue();
-            io.ClearInputMouse();
-            state.previous_capture = GetCapture();
-            state.cursor_clip_saved = GetClipCursor(&state.previous_cursor_clip) != FALSE;
-            ReleaseCapture();
-            state.menu_cursor_active = true;
-        }
-        ClipCursor(nullptr);
-        return;
+    if (state.menu_cursor_active != active) {
+        io.ClearEventsQueue();
+        io.ClearInputKeys();
+        io.ClearInputMouse();
+        state.menu_cursor_active = active;
     }
-    if (!state.menu_cursor_active) return;
-    io.ClearEventsQueue();
-    io.ClearInputKeys();
-    io.ClearInputMouse();
-    if (state.cursor_clip_saved) ClipCursor(&state.previous_cursor_clip);
-    if (state.previous_capture != nullptr && IsWindow(state.previous_capture)) {
-        SetCapture(state.previous_capture);
-    }
-    state.previous_capture = nullptr;
-    state.cursor_clip_saved = false;
-    state.menu_cursor_active = false;
-    // The game owns the native cursor once menu capture ends. Synthesizing a
-    // cursor message here races its WndProc and causes visible flicker.
 }
 
 constexpr LONG kMinimumOutputWidth = 640;

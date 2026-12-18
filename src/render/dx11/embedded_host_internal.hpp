@@ -260,9 +260,6 @@ struct EmbeddedState {
     // renders in that case, so the reason has to survive for diagnostics.
     unsigned long input_install_error{};
     bool input_installed{};
-    HWND previous_capture{};
-    RECT previous_cursor_clip{};
-    bool cursor_clip_saved{};
     bool menu_cursor_active{};
     bool win32_initialized{};
     bool platform_ui_initialized{};
@@ -282,6 +279,11 @@ struct EmbeddedState {
 };
 
 extern std::atomic<EmbeddedState*> g_state;
+
+inline bool SystemCursorVisible() noexcept {
+    CURSORINFO cursor{sizeof(cursor)};
+    return GetCursorInfo(&cursor) != FALSE && (cursor.flags & CURSOR_SHOWING) != 0;
+}
 // The vtable of OptiScaler's bridge chain while that chain is hooked.
 extern std::atomic<void* const*> g_bridge_vtable;
 inline constexpr std::string_view kRendererHookOwner = "cabbird.renderer";

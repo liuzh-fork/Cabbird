@@ -5,13 +5,13 @@
 ## 保留的行为
 
 - 源码、内建目标和运行包只保留 `SpecialKiboMarkers`；保留其 manifest、locales、profile 及构建所需的宿主、SDK 和公共组件
-- 插件自动启用，游戏内保留使用须知；确认后不显示插件管理外壳
+- 插件自动启用，游戏内不显示使用须知或插件管理外壳
 - 游戏内 `Insert` 显示或隐藏窗口，窗口关闭按钮隐藏界面，`F9` 保留插件扫描功能
 - 启动器保留客户端、路径和启动操作，不提供完整设置入口，也不自动更新到上游完整版本
 - Windows Actions 构建并验证单插件运行包；构建通过不等于已验证游戏内功能
 - 产品名为 `Special Kibo Markers`，启动器、数据目录、启动配置、诊断管道和发行包使用独立名称；产物不做 Windows 数字签名
 
-不要因修剪而删除 Runtime 生命周期、插件 Scope/lease、游戏服务、Profile 校验、使用须知或手工映射安全约束。插件所用的公共代码不一定位于 `plugins/` 下。
+不要因修剪而删除 Runtime 生命周期、插件 Scope/lease、游戏服务、Profile 校验或手工映射安全约束。插件所用的公共代码不一定位于 `plugins/` 下。
 
 ## 分支差异及冲突处理
 
@@ -21,7 +21,7 @@
 | `cmake/CabbirdBuiltinPlugins.cmake` | 只注册目标插件，保留统一打包和预览逻辑 | 合并构建助手或目标插件依赖变更，不恢复其他插件 target；目标插件的新增源文件、库或编译选项须同步 |
 | `src/plugin/plugin_enablement.cpp` | `Resolve` 默认选中目标 ID，其他 ID 不作为本版插件启用 | 结合上游依赖解析变更检查；现有依赖解析仍可能启用必需依赖，不能把它当作安全沙箱。目标 manifest 新增插件依赖时先评估单插件约束 |
 | `plugins/SpecialKiboMarkers/` | 启动时注册并打开窗口 | 合并插件功能、兼容数据和本地化更新，保留窗口恢复行为；服务调用、生命周期及配置持久化应随上游合同一起更新 |
-| `src/ui/platform_host.cpp` | 使用须知结束后不绘制管理外壳 | 合并须知、生命周期和资源修复，避免恢复管理界面或跳过须知 |
+| `src/ui/platform_host.cpp` | 不显示使用须知或管理外壳 | 合并生命周期和资源修复，避免恢复须知或管理界面 |
 | `src/render/dx11/embedded_renderer.cpp`、`src/ui/host_ui_service.cpp` | `Insert` 切换全局隐藏状态；窗口关闭改为隐藏 | 保留输入捕获、渲染及窗口生命周期修复，并确认隐藏后能重新打开。`Insert` 在嵌入渲染路径固定，不再采用菜单键设置 |
 | `apps/launcher/main.cpp` | 只露出启动流程；不自动检查更新 | 同步启动、客户端识别和错误处理修复，避免恢复设置入口或上游自动更新 |
 | `.github/workflows/windows.yml` | 检查 i18n、Profile、唯一插件目录及 DLL，上传运行包 | 保留检查，同时合并工具链和工作流修复；标签 `v*` 仍会触发发布流程，打标签前先确认发布目标和权限 |
@@ -70,4 +70,4 @@ cmake --install .build/windows-vs2022 --config RelWithDebInfo --prefix .build/wi
 
 推送代码后检查 GitHub Actions 的 `windows` 构建、单插件检查及 `special-kibo-markers-runtime-windows-x64` 产物；仅 Markdown 改动被工作流的路径过滤忽略。`workflow_dispatch` 手动入口是否可用还取决于 GitHub 默认分支上的工作流配置。
 
-需要实际运行时，在获授权的自有环境检查：启动器选择客户端和路径、加载后须知、插件自动启用、`Insert` 隐藏/恢复、关闭按钮后重新打开、`F9` 扫描与设置保存。实机、Profile 扫描及其他进程操作遵循仓库工具权限约束；未执行时明确记录，不以 CI 成功代替实机结果。
+需要实际运行时，在获授权的自有环境检查：启动器选择客户端和路径、插件自动启用、游戏输入与窗口交互、`Insert` 隐藏/恢复、关闭按钮后重新打开、`F9` 扫描与设置保存。实机、Profile 扫描及其他进程操作遵循仓库工具权限约束；未执行时明确记录，不以 CI 成功代替实机结果。
