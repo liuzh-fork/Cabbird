@@ -491,9 +491,10 @@ CabbirdStatusV1 CABBIRD_CALL Start(void* user) noexcept {
         auto& c = *static_cast<Context*>(user);
         const auto title = c.text.Text("window.title", "Special Kibo Markers");
         CabbirdWindowSpecV1 window{sizeof(window)};
-        window.id = StringView("special-kibo-markers.scan"); window.title = StringView(title);
-        window.minimum_width = 300; window.minimum_height = 110;
-        window.maximum_width = 600; window.maximum_height = 8192; window.default_open = 1;
+        // A new ID avoids restoring the previous window's 300px minimum width.
+        window.id = StringView("special-kibo-markers.scan-compact"); window.title = StringView(title);
+        window.minimum_width = 210; window.minimum_height = 77;
+        window.maximum_width = 420; window.maximum_height = 8192; window.default_open = 1;
         const auto status = c.windows->register_window(c.windows->user, &window, &c.window);
         if (!Succeeded(status)) return status;
         const auto opened = c.windows->set_open(c.windows->user, c.window, 1);

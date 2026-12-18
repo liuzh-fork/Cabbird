@@ -869,10 +869,11 @@ void RenderEmbedded(IDXGISwapChain* swap_chain, UINT flags) {
                                              : std::chrono::steady_clock::time_point{};
         state->plugins->PrepareUiResources();
         PreparePlatformUiResources();
-        if (ImGui::GetIO().FontGlobalScale != 2.0f &&
-            !ApplyCabbirdUiFontScale(2.0f)) {
+        constexpr float kMarkerUiScale = 1.4f;
+        if (ImGui::GetIO().FontGlobalScale != kMarkerUiScale &&
+            !ApplyCabbirdUiFontScale(kMarkerUiScale)) {
             ReportEmbeddedGate(*state, "could not select the enlarged UI font");
-            ImGui::GetIO().FontGlobalScale = 2.0f;
+            ImGui::GetIO().FontGlobalScale = kMarkerUiScale;
             ApplyCabbirdUiStyle();
         }
         SynchronizeHostFontScale(*state);

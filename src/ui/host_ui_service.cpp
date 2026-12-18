@@ -45,11 +45,12 @@ struct HostUiWindowScope {
 
 ThreadLocalObject<std::vector<HostUiWindowScope>> g_host_ui_window_scopes;
 
-constexpr float kPluginWindowHeaderHeight = 42.0F;
-constexpr float kPluginWindowBodyPadding = 12.0F;
-constexpr float kPluginWindowActionSize = 30.0F;
-constexpr float kPluginWindowActionGap = 4.0F;
-constexpr float kPluginWindowActionRightInset = 12.0F;
+constexpr float kPluginWindowChromeScale = 0.7F;
+constexpr float kPluginWindowHeaderHeight = 42.0F * kPluginWindowChromeScale;
+constexpr float kPluginWindowBodyPadding = 12.0F * kPluginWindowChromeScale;
+constexpr float kPluginWindowActionSize = 30.0F * kPluginWindowChromeScale;
+constexpr float kPluginWindowActionGap = 4.0F * kPluginWindowChromeScale;
+constexpr float kPluginWindowActionRightInset = 12.0F * kPluginWindowChromeScale;
 
 struct PluginWindowChromeState {
     bool manually_collapsed{};
@@ -236,7 +237,7 @@ bool DrawPluginWindowChromeButton(
     const char* const glyph_text = PluginWindowChromeGlyphText(glyph);
     // Plugin content can select a CJK font, but these are host-owned icon glyphs.
     ImFont* const glyph_font = ImGui::GetIO().FontDefault;
-    const float glyph_font_size = glyph_font != nullptr ? glyph_font->FontSize : ImGui::GetFontSize();
+    const float glyph_font_size = ImGui::GetFontSize();
     const ImVec2 ink_center =
         glass::GlyphInkCenter(glyph_font, glyph_font_size, glyph_text);
     const ImVec2 button_center = bounds.GetCenter();
@@ -272,24 +273,24 @@ bool DrawPluginWindowChrome(
     // expanded body; a collapsed pill has no content edge to underline.
     if (!IsPluginWindowCollapsed(state)) {
         draw_list->AddLine(
-            Offset(origin, 14.0F, kPluginWindowHeaderHeight - 1.0F),
-            Offset(origin, size.x - 14.0F, kPluginWindowHeaderHeight - 1.0F),
+            Offset(origin, 14.0F * kPluginWindowChromeScale, kPluginWindowHeaderHeight - 1.0F),
+            Offset(origin, size.x - 14.0F * kPluginWindowChromeScale, kPluginWindowHeaderHeight - 1.0F),
             ToU32(ThemeColorWithAlpha(theme.text, 0.10F)));
     }
 
     const float close_x = size.x - kPluginWindowActionRightInset - kPluginWindowActionSize;
     const float pin_x = close_x - kPluginWindowActionGap - kPluginWindowActionSize;
     const float collapse_x = pin_x - kPluginWindowActionGap - kPluginWindowActionSize;
-    const float title_width = (std::max)(0.0F, collapse_x - 20.0F);
+    const float title_width = (std::max)(0.0F, collapse_x - 20.0F * kPluginWindowChromeScale);
     const std::size_t id_marker = title.find("###");
     const std::string visible_title = EllipsizeWindowTitle(
         id_marker == std::string_view::npos ? title : title.substr(0U, id_marker), title_width);
-    draw_list->AddText(Offset(origin, kPluginWindowBodyPadding, 13.0F),
+    draw_list->AddText(Offset(origin, kPluginWindowBodyPadding, 13.0F * kPluginWindowChromeScale),
         ToU32(ThemeColor(theme.text)), visible_title.c_str());
 
     ImGui::PushClipRect(header.Min, header.Max, true);
     DrawPluginWindowDragRegion(window,
-        ImRect(origin, Offset(origin, (std::max)(0.0F, collapse_x - 4.0F), kPluginWindowHeaderHeight)),
+        ImRect(origin, Offset(origin, (std::max)(0.0F, collapse_x - 4.0F * kPluginWindowChromeScale), kPluginWindowHeaderHeight)),
         (flags & ImGuiWindowFlags_NoMove) == 0);
     // A host-wide collapse owns the window height until the host is expanded
     // again. Do not turn that temporary state into a persistent manual collapse.
@@ -302,8 +303,8 @@ bool DrawPluginWindowChrome(
         ? "Expand the host interface first"
         : IsPluginWindowCollapsed(state) ? "Expand window" : "Collapse window";
     if (DrawPluginWindowChromeButton(window,
-            ImRect(Offset(origin, collapse_x, 6.0F),
-                Offset(origin, collapse_x + kPluginWindowActionSize, 6.0F + kPluginWindowActionSize)),
+            ImRect(Offset(origin, collapse_x, 6.0F * kPluginWindowChromeScale),
+                Offset(origin, collapse_x + kPluginWindowActionSize, 6.0F * kPluginWindowChromeScale + kPluginWindowActionSize)),
             CABBIRD_TEXT("#CABBIRD_PLUGIN_WINDOW_COLLAPSE").c_str(),
             IsPluginWindowCollapsed(state) ? PluginWindowChromeGlyph::ChevronUp
                                            : PluginWindowChromeGlyph::ChevronDown,
@@ -323,8 +324,8 @@ bool DrawPluginWindowChrome(
         }
     }
     if (DrawPluginWindowChromeButton(window,
-            ImRect(Offset(origin, pin_x, 6.0F),
-                Offset(origin, pin_x + kPluginWindowActionSize, 6.0F + kPluginWindowActionSize)),
+            ImRect(Offset(origin, pin_x, 6.0F * kPluginWindowChromeScale),
+                Offset(origin, pin_x + kPluginWindowActionSize, 6.0F * kPluginWindowChromeScale + kPluginWindowActionSize)),
             CABBIRD_TEXT("#CABBIRD_PLUGIN_WINDOW_PIN").c_str(), PluginWindowChromeGlyph::Pin,
             state.pinned ? "Remove from top" : "Keep above other plugin windows", true, state.pinned)) {
         state.pinned = !state.pinned;
@@ -334,8 +335,8 @@ bool DrawPluginWindowChrome(
         if (state.pinned) ImGui::FocusWindow(&window);
     }
     if (DrawPluginWindowChromeButton(window,
-            ImRect(Offset(origin, close_x, 6.0F),
-                Offset(origin, close_x + kPluginWindowActionSize, 6.0F + kPluginWindowActionSize)),
+            ImRect(Offset(origin, close_x, 6.0F * kPluginWindowChromeScale),
+                Offset(origin, close_x + kPluginWindowActionSize, 6.0F * kPluginWindowChromeScale + kPluginWindowActionSize)),
             CABBIRD_TEXT("#CABBIRD_PLUGIN_WINDOW_CLOSE").c_str(), PluginWindowChromeGlyph::Close,
             open != nullptr ? "Close window" : "This window cannot be closed", open != nullptr)) {
         SetHostUiAllHidden(true);
