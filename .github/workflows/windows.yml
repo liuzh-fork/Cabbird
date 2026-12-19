@@ -72,12 +72,12 @@ jobs:
           }
           cmake @arguments
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Validate Special Kibo Markers package data
+      - name: Validate DamageReplay package data
         shell: pwsh
         run: |
-          ./tools/check_plugin_i18n.ps1 -Plugin SpecialKiboMarkers
+          ./tools/check_plugin_i18n.ps1 -Plugin DamageReplay
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          ./tools/check_plugin_profiles.ps1 -Plugin SpecialKiboMarkers
+          ./tools/check_plugin_profiles.ps1 -Plugin DamageReplay
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Save dependency sources
         if: steps.dependency-sources.outputs.cache-hit != 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
@@ -106,48 +106,48 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --install .build/windows-vs2022 --config RelWithDebInfo --prefix .build/ci-artifacts/tools --component Tools
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if (!(Test-Path .build/ci-artifacts/runtime/SpecialKiboMarkers.exe) -or
-              !(Test-Path .build/ci-artifacts/runtime/SpecialKiboMarkers/SpecialKiboMarkers.Core.dll)) {
-            throw 'Special Kibo Markers launcher or Core is missing.'
+          if (!(Test-Path .build/ci-artifacts/runtime/DamageReplay.exe) -or
+              !(Test-Path .build/ci-artifacts/runtime/DamageReplay/DamageReplay.Core.dll)) {
+            throw 'DamageReplay launcher or Core is missing.'
           }
-          $launcher = Get-Item .build/ci-artifacts/runtime/SpecialKiboMarkers.exe
-          if ($launcher.VersionInfo.ProductName -ne 'Special Kibo Markers' -or
-              $launcher.VersionInfo.OriginalFilename -ne 'SpecialKiboMarkers.exe') {
+          $launcher = Get-Item .build/ci-artifacts/runtime/DamageReplay.exe
+          if ($launcher.VersionInfo.ProductName -ne 'DamageReplay' -or
+              $launcher.VersionInfo.OriginalFilename -ne 'DamageReplay.exe') {
             throw 'Launcher product metadata does not match the application identity.'
           }
-          $ini = Get-Content .build/ci-artifacts/runtime/SpecialKiboMarkers/cabbird.ini -Raw
-          if ($ini -notmatch '(?m)^PipePrefix=SpecialKiboMarkers\r?$') {
+          $ini = Get-Content .build/ci-artifacts/runtime/DamageReplay/cabbird.ini -Raw
+          if ($ini -notmatch '(?m)^PipePrefix=DamageReplay\r?$') {
             throw 'The runtime diagnostics pipe prefix is incorrect.'
           }
-          $help = & .build/ci-artifacts/tools/special-kibo-markers-cli.exe --help
-          if ($LASTEXITCODE -ne 0 -or ($help -join "`n") -notmatch 'SpecialKiboMarkers-<pid>') {
+          $help = & .build/ci-artifacts/tools/damage-replay-cli.exe --help
+          if ($LASTEXITCODE -ne 0 -or ($help -join "`n") -notmatch 'DamageReplay-<pid>') {
             throw 'The diagnostics CLI does not advertise the runtime pipe.'
           }
-          $headers = & dumpbin /headers .build/ci-artifacts/runtime/SpecialKiboMarkers/SpecialKiboMarkers.Core.dll
+          $headers = & dumpbin /headers .build/ci-artifacts/runtime/DamageReplay/DamageReplay.Core.dll
           if ($LASTEXITCODE -ne 0 -or
               ($headers -join "`n") -notmatch '(?im)^\s*0+\s+\[\s*0+\]\s+RVA \[size\] of Thread Storage Directory' -or
               ($headers -join "`n") -match '(?im)^\s*\.tls\s+name') {
             throw 'Core must not contain a TLS directory or section.'
           }
-          $plugins = @(Get-ChildItem .build/ci-artifacts/runtime/SpecialKiboMarkers/plugins -Directory)
-          if ($plugins.Count -ne 1 -or $plugins[0].Name -ne 'SpecialKiboMarkers') {
-            throw 'Runtime must contain only the SpecialKiboMarkers plugin package.'
+          $plugins = @(Get-ChildItem .build/ci-artifacts/runtime/DamageReplay/plugins -Directory)
+          if ($plugins.Count -ne 1 -or $plugins[0].Name -ne 'DamageReplay') {
+            throw 'Runtime must contain only the DamageReplay plugin package.'
           }
           if (!(Test-Path ($plugins[0].FullName + '/plugin.dll'))) {
-            throw 'SpecialKiboMarkers plugin.dll is missing.'
+            throw 'DamageReplay plugin.dll is missing.'
           }
       - name: Upload CI runtime
         if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v4
         with:
-          name: special-kibo-markers-runtime-windows-x64
+          name: damage-replay-runtime-windows-x64
           path: .build/ci-artifacts/runtime
           if-no-files-found: error
       - name: Upload CI tools
         if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v4
         with:
-          name: special-kibo-markers-tools-windows-x64
+          name: damage-replay-tools-windows-x64
           path: .build/ci-artifacts/tools
           if-no-files-found: error
       - name: Validate release packaging
@@ -168,16 +168,16 @@ jobs:
         with:
           name: release-archives
           path: |
-            .build/release/SpecialKiboMarkers-*-runtime.zip
-            .build/release/SpecialKiboMarkers-*-sdk.zip
-            .build/release/SpecialKiboMarkers-*-tools.zip
+            .build/release/DamageReplay-*-runtime.zip
+            .build/release/DamageReplay-*-sdk.zip
+            .build/release/DamageReplay-*-tools.zip
           if-no-files-found: error
       - name: Upload debug symbols
         if: github.ref_type == 'tag'
         uses: actions/upload-artifact@v4
         with:
-          name: special-kibo-markers-symbols-windows-x64
-          path: .build/release/SpecialKiboMarkers-*-symbols.zip
+          name: damage-replay-symbols-windows-x64
+          path: .build/release/DamageReplay-*-symbols.zip
           if-no-files-found: error
   release:
     if: github.ref_type == 'tag'
@@ -217,16 +217,16 @@ jobs:
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
-            .build/release/SpecialKiboMarkers-*-runtime.zip
-            .build/release/SpecialKiboMarkers-*-sdk.zip
-            .build/release/SpecialKiboMarkers-*-tools.zip
+            .build/release/DamageReplay-*-runtime.zip
+            .build/release/DamageReplay-*-sdk.zip
+            .build/release/DamageReplay-*-tools.zip
       - name: Publish runtime, SDK and tools
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            .build/release/SpecialKiboMarkers-*-runtime.zip
-            .build/release/SpecialKiboMarkers-*-sdk.zip
-            .build/release/SpecialKiboMarkers-*-tools.zip
+            .build/release/DamageReplay-*-runtime.zip
+            .build/release/DamageReplay-*-sdk.zip
+            .build/release/DamageReplay-*-tools.zip
           fail_on_unmatched_files: true
           body_path: CHANGES.md
       - name: Announce release on Discord
@@ -234,7 +234,7 @@ jobs:
         continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          DISCORD_RELEASE_NAME: Special Kibo Markers ${{ github.ref_name }}
+          DISCORD_RELEASE_NAME: DamageReplay ${{ github.ref_name }}
           DISCORD_RELEASE_URL: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.ref_name }}
         with:
           script: |

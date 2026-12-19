@@ -13,7 +13,7 @@
 namespace cabbird {
 namespace {
 
-constexpr wchar_t kCoreFile[] = L"SpecialKiboMarkers.Core.dll";
+constexpr wchar_t kCoreFile[] = L"DamageReplay.Core.dll";
 
 RuntimeLaunchResult Failure(RuntimeLaunchError error, std::string message) {
     return {error, std::move(message)};
@@ -59,7 +59,7 @@ RuntimeLaunchResult ResolveRuntimeLaunch(const RuntimeLaunchOptions& options) no
         if (!IsRegularFile(core)) {
             return Failure(
                 RuntimeLaunchError::CoreUnavailable,
-                CABBIRD_TEXT("Runtime does not contain SpecialKiboMarkers.Core.dll"));
+                CABBIRD_TEXT("Runtime does not contain DamageReplay.Core.dll"));
         }
         RuntimeLaunchResult result;
         result.core_path = core;

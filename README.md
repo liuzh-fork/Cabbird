@@ -1,14 +1,14 @@
-# Special Kibo Markers
+# DamageReplay
 
-本分支只构建和加载 `SpecialKiboMarkers`，提供特殊奇波原生标记和地图扫描
+本分支只构建和加载 DamageReplay，用于按配置重放本地玩家伤害
 
 ## 使用
 
-下载 GitHub Actions 的 Windows x64 runtime 构建产物并解压，运行 `SpecialKiboMarkers.exe`，选择客户端及游戏路径，然后启动并附加游戏
+下载 GitHub Actions 的 Windows x64 runtime 构建产物并解压，运行 `DamageReplay.exe`，选择客户端及游戏路径，然后启动并附加游戏
 
-游戏内插件自动启用，按 **Insert** 显示或隐藏插件窗口（可在启动器修改快捷键），按 **F9** 扫描一次；自动扫描可在插件窗口中设置。窗口显示时不强制释放游戏鼠标；需要操作窗口时先通过游戏界面显示鼠标；快捷键修改在下次启动游戏后生效
+游戏内插件默认关闭，打开插件窗口后启用并设置每次伤害的重放次数；可通过插件窗口配置启用快捷键
 
-程序使用独立的 `SpecialKiboMarkers` 数据目录和 `SpecialKiboMarkers.json` 启动配置，不会覆盖原版的配置；不支持与原版同时加载到同一游戏进程。精简版不会加载其他插件，也不会自动更新到上游完整版本
+程序使用独立的 `DamageReplay` 数据目录和 `DamageReplay.json` 启动配置，不会覆盖原版的配置；不支持与原版同时加载到同一游戏进程。运行包只包含 DamageReplay 插件
 
 构建产物不包含 Windows 数字签名。升级此前的精简版时，新目录不会自动迁移旧配置
 
@@ -25,7 +25,5 @@ cmake --install .build/windows-vs2022 --config RelWithDebInfo --prefix .build/wi
 ```
 
 `.github/workflows/windows.yml` 在 GitHub Actions 构建并上传 runtime 产物。其余开发与 API 文档描述的是完整平台，部分界面和插件不适用于本分支
-
-同步 `main` 时参见[精简分支维护与同步](docs/developer-guide/slim-branch-maintenance.md)
 
 本项目采用 [AGPL-3.0-only](LICENSE)，第三方许可见 [NOTICE](NOTICE)

@@ -28,12 +28,12 @@ std::wstring ReplacedImagePrefix() {
 const std::filesystem::path kImageName{std::wstring(kLauncherExecutableName)};
 // The core beside the launcher. A package without it is not a launcher package, and publishing one
 // would replace a working launcher with a tree that cannot start a runtime.
-const std::filesystem::path kRuntimeDirName{CABBIRD_TEXT(L"SpecialKiboMarkers")};
+const std::filesystem::path kRuntimeDirName{CABBIRD_TEXT(L"DamageReplay")};
 const std::filesystem::path kCorePath =
-    kRuntimeDirName / CABBIRD_TEXT(L"SpecialKiboMarkers.Core.dll");
+    kRuntimeDirName / CABBIRD_TEXT(L"DamageReplay.Core.dll");
 const std::filesystem::path kRuntimeIniName{CABBIRD_TEXT(L"cabbird.ini")};
 const std::filesystem::path kPlatformLogName{CABBIRD_TEXT(L"cabbird-platform.log")};
-const std::filesystem::path kLauncherConfigName{CABBIRD_TEXT(L"SpecialKiboMarkers.json")};
+const std::filesystem::path kLauncherConfigName{CABBIRD_TEXT(L"DamageReplay.json")};
 
 // A package is extracted data, but a link inside it is still a link: following one would let the
 // archive write outside the installation. The same test the proxy installer applies to its own
@@ -190,7 +190,7 @@ std::optional<ReleaseInfo> ParseLatestRelease(std::string_view body) {
 const ReleaseAsset* FindRuntimeAsset(const ReleaseInfo& release) {
     if (!ParseSemanticVersion(release.version).has_value() ||
         TagToVersion(release.tag) != release.version) return nullptr;
-    const std::string name = "Cabbird-" + release.version + std::string(kReleaseRuntimeAssetSuffix);
+    const std::string name = "DamageReplay-" + release.version + std::string(kReleaseRuntimeAssetSuffix);
     const std::string prefix = "https://github.com/" + std::string(kReleaseRepository) +
         "/releases/download/";
     const std::string path = release.tag + '/' + name;
@@ -256,11 +256,11 @@ PublishResult PublishStagedRelease(
     }
     const auto staged_image = staging / kImageName;
     if (!IsRegularFile(staged_image)) {
-        result.failure = "update package does not contain SpecialKiboMarkers.exe";
+        result.failure = "update package does not contain DamageReplay.exe";
         return result;
     }
     if (!IsRegularFile(staging / kCorePath)) {
-        result.failure = "update package does not contain SpecialKiboMarkers\\SpecialKiboMarkers.Core.dll";
+        result.failure = "update package does not contain DamageReplay\\DamageReplay.Core.dll";
         return result;
     }
     if (!std::filesystem::is_directory(install_root, error) || error) {
@@ -272,7 +272,7 @@ PublishResult PublishStagedRelease(
         return result;
     }
     if (!IsRegularFile(install_root / kImageName)) {
-        result.failure = "installed SpecialKiboMarkers.exe is unavailable";
+        result.failure = "installed DamageReplay.exe is unavailable";
         return result;
     }
 

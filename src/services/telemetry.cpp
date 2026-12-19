@@ -56,7 +56,7 @@ std::filesystem::path DefaultIdentityFile() {
         return {};
     const std::filesystem::path root(local);
     CoTaskMemFree(local);
-    return root / CABBIRD_TEXT(L"SpecialKiboMarkers") / CABBIRD_TEXT(L"telemetry") / CABBIRD_TEXT(L"identity-v1");
+    return root / CABBIRD_TEXT(L"DamageReplay") / CABBIRD_TEXT(L"telemetry") / CABBIRD_TEXT(L"identity-v1");
 }
 
 struct TelemetryIdentity {

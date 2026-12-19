@@ -195,7 +195,7 @@ function New-SpdxSbom {
         spdxVersion = 'SPDX-2.3'
         dataLicense = 'CC0-1.0'
         SPDXID = 'SPDXRef-DOCUMENT'
-        name = "SpecialKiboMarkers-$Version-$componentSlug"
+        name = "DamageReplay-$Version-$componentSlug"
         documentNamespace = "https://cabbird.invalid/spdx/$Version/$componentSlug/$SourceCommit"
         creationInfo = [pscustomobject]@{
             created = $created
@@ -204,7 +204,7 @@ function New-SpdxSbom {
         documentDescribes = @($rootPackageId)
         packages = @(
             [pscustomobject]@{
-                name = "Special Kibo Markers $Component"
+                name = "DamageReplay $Component"
                 SPDXID = $rootPackageId
                 versionInfo = $Version
                 downloadLocation = 'NOASSERTION'

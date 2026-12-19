@@ -7,7 +7,7 @@ foreach(cabbird_cleanup_component IN ITEMS GameRuntime PluginRuntime)
     endif()
     install(CODE "
         execute_process(COMMAND \"${CMAKE_COMMAND}\"
-            \"-DCABBIRD_PLUGIN_ROOT=\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/SpecialKiboMarkers/plugins\"
+            \"-DCABBIRD_PLUGIN_ROOT=\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/DamageReplay/plugins\"
             -P \"${CMAKE_CURRENT_LIST_DIR}/RemoveRetiredPluginPackages.cmake\"
             COMMAND_ERROR_IS_FATAL ANY)
         " COMPONENT ${cabbird_cleanup_component} ${cabbird_cleanup_options})
@@ -17,15 +17,15 @@ install(TARGETS cabbird_launcher
     RUNTIME DESTINATION . COMPONENT GameRuntime)
 
 install(TARGETS cabbird_core_image
-    RUNTIME DESTINATION SpecialKiboMarkers COMPONENT GameRuntime
-    LIBRARY DESTINATION SpecialKiboMarkers COMPONENT GameRuntime)
+    RUNTIME DESTINATION DamageReplay COMPONENT GameRuntime
+    LIBRARY DESTINATION DamageReplay COMPONENT GameRuntime)
 
 # Use the same managed data update as the build tree, retaining user configuration.
 install(CODE "
     execute_process(COMMAND \"${CMAKE_COMMAND}\"
         \"-DCABBIRD_SOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR}\"
-        \"-DCABBIRD_RUNTIME_ROOT=\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/SpecialKiboMarkers\"
-        \"-DCABBIRD_RESOURCE_INVENTORY=\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/SpecialKiboMarkers/.cabbird-resources\"
+        \"-DCABBIRD_RUNTIME_ROOT=\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/DamageReplay\"
+        \"-DCABBIRD_RESOURCE_INVENTORY=\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/DamageReplay/.cabbird-resources\"
         -P \"${CMAKE_CURRENT_LIST_DIR}/SyncRuntimeResources.cmake\"
         COMMAND_ERROR_IS_FATAL ANY)
     " COMPONENT GameRuntime)
@@ -61,10 +61,10 @@ function(cabbird_install_symbols target pdb_name)
     endif()
 endfunction()
 
-cabbird_install_symbols(cabbird_core_image "SpecialKiboMarkers.Core.pdb")
-cabbird_install_symbols(cabbird_launcher "SpecialKiboMarkers.pdb")
-cabbird_install_symbols(cabbird_cli "special-kibo-markers-cli.pdb")
-cabbird_install_symbols(cabbird_plugin_tool "special-kibo-markers-plugin.pdb")
+cabbird_install_symbols(cabbird_core_image "DamageReplay.Core.pdb")
+cabbird_install_symbols(cabbird_launcher "DamageReplay.pdb")
+cabbird_install_symbols(cabbird_cli "damage-replay-cli.pdb")
+cabbird_install_symbols(cabbird_plugin_tool "damage-replay-plugin.pdb")
 foreach(cabbird_plugin_target IN LISTS CABBIRD_RELEASE_PLUGIN_TARGETS)
     get_target_property(cabbird_package_name ${cabbird_plugin_target} CABBIRD_PACKAGE_NAME)
     cabbird_install_symbols(${cabbird_plugin_target} "${cabbird_package_name}.pdb")

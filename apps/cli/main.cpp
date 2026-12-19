@@ -35,11 +35,11 @@ std::optional<std::string> Utf8(std::wstring_view value) {
 // Keep the local help aligned with Analyzer::Execute. The runtime's help command
 // describes the commands provided by the version loaded in the selected process.
 constexpr char kUsageText[] =
-    "special-kibo-markers-cli - one-shot client for the Special Kibo Markers diagnostics pipe\n"
+    "damage-replay-cli - one-shot client for the DamageReplay diagnostics pipe\n"
     "\n"
     "usage:\n"
-    "  special-kibo-markers-cli --pid <pid> <command> [arguments...]\n"
-    "  special-kibo-markers-cli --help\n"
+    "  damage-replay-cli --pid <pid> <command> [arguments...]\n"
+    "  damage-replay-cli --help\n"
     "\n"
     "output contract:\n"
     "  For --pid commands, stdout is exactly one UTF-8 JSON reply line, for example\n"
@@ -53,9 +53,9 @@ constexpr char kUsageText[] =
     "  The command plus its final newline must fit in 64 KiB.\n"
     "\n"
     "target:\n"
-    "  --pid <pid>   PID of the process hosting the Special Kibo Markers runtime.\n"
-    "                The pipe is \\\\.\\pipe\\LOCAL\\SpecialKiboMarkers-<pid>; [Analyzer]\n"
-    "                PipePrefix must be SpecialKiboMarkers. Use the same Windows session.\n"
+    "  --pid <pid>   PID of the process hosting the DamageReplay runtime.\n"
+    "                The pipe is \\\\.\\pipe\\LOCAL\\DamageReplay-<pid>; [Analyzer]\n"
+    "                PipePrefix must be DamageReplay. Use the same Windows session.\n"
     "                The runtime creates its pipe for an ordinary, non-elevated console.\n"
     "\n"
     "commands:\n"
@@ -117,11 +117,11 @@ constexpr char kUsageText[] =
     "  5   response read, empty response or stdout write failed\n"
     "\n"
     "typical read-only discovery:\n"
-    "  special-kibo-markers-cli --pid 1234 ping\n"
-    "  special-kibo-markers-cli --pid 1234 status\n"
-    "  special-kibo-markers-cli --pid 1234 plugins\n"
-    "  special-kibo-markers-cli --pid 1234 modules\n"
-    "  special-kibo-markers-cli --pid 1234 profile\n";
+    "  damage-replay-cli --pid 1234 ping\n"
+    "  damage-replay-cli --pid 1234 status\n"
+    "  damage-replay-cli --pid 1234 plugins\n"
+    "  damage-replay-cli --pid 1234 modules\n"
+    "  damage-replay-cli --pid 1234 profile\n";
 void Usage(std::ostream& stream) { stream << kUsageText; }
 
 
@@ -201,7 +201,7 @@ int wmain(int argc, wchar_t** argv) {
         return 2;
     }
     request.push_back('\n');
-    const std::wstring pipe_name = L"\\\\.\\pipe\\LOCAL\\SpecialKiboMarkers-" + std::to_wstring(pid);
+    const std::wstring pipe_name = L"\\\\.\\pipe\\LOCAL\\DamageReplay-" + std::to_wstring(pid);
     const std::string pipe_name_utf8 = Utf8(pipe_name).value_or(std::string{});
     HANDLE pipe = INVALID_HANDLE_VALUE;
     DWORD pipe_error = ERROR_FILE_NOT_FOUND;

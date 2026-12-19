@@ -481,7 +481,7 @@ LauncherDownloadProgress g_update_download;
 
 void LauncherUpdateLog(const std::string& line) {
     std::error_code error;
-    const auto directory = ExecutableDirectory() / CABBIRD_TEXT(L"SpecialKiboMarkers") / L"logs";
+    const auto directory = ExecutableDirectory() / CABBIRD_TEXT(L"DamageReplay") / L"logs";
     std::filesystem::create_directories(directory, error);
     std::ofstream(directory / L"launcher-update.log", std::ios::app)
         << line << "\n";
@@ -744,7 +744,7 @@ public:
         const cabbird::launcher::LauncherConfiguration& initial_configuration = {},
         std::shared_ptr<const cabbird::Translator> initial_translator = {})
         : payload_root_(std::move(payload_root)),
-          runtime_directory_(payload_root_ / CABBIRD_TEXT(L"SpecialKiboMarkers")),
+          runtime_directory_(payload_root_ / CABBIRD_TEXT(L"DamageReplay")),
           configuration_path_(cabbird::launcher::LauncherConfigurationPath(payload_root_)),
           state_{.skip_official_launcher = initial_configuration.skip_official_launcher,
               .close_after_attach = initial_configuration.close_after_attach,
@@ -2548,7 +2548,7 @@ void DrawLauncherTitleBar(HWND window, Graphics& graphics) {
     }
     draw->AddText(ImGui::GetFont(), Scale(28.0f),
         {title_x, origin.y + (height - Scale(28.0f)) * 0.5f + Scale(3.0f)},
-        ImGui::GetColorU32(LauncherInk()), CABBIRD_TEXT("Special Kibo Markers").c_str());
+        ImGui::GetColorU32(LauncherInk()), CABBIRD_TEXT("DamageReplay").c_str());
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {0.0f, 0.0f});
     ImGui::InvisibleButton("##launcher-drag", {std::max(1.0f, width - button_width * 2.0f - Scale(10.0f)), height});
     static bool drag_active{};
@@ -3546,7 +3546,7 @@ void DrawLauncher(HWND window, Graphics& graphics, const LauncherSnapshot& snaps
     ImGui::SetNextWindowPos(ImVec2(0.0f, band_top));
     ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y - band_top));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0.0f, 0.0f});
-    ImGui::Begin(CABBIRD_TEXT("SpecialKiboMarkersLauncherRoot").c_str(), nullptr,
+    ImGui::Begin(CABBIRD_TEXT("DamageReplayLauncherRoot").c_str(), nullptr,
         ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
         ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse |
         ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoBackground);
@@ -3647,7 +3647,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR command_line, int) {
     const HMODULE system_dwmapi = LoadSystemDwmapi();
     if (system_dwmapi == nullptr) return static_cast<int>(GetLastError());
 
-    const std::filesystem::path runtime_root = ExecutableDirectory() / CABBIRD_TEXT(L"SpecialKiboMarkers");
+    const std::filesystem::path runtime_root = ExecutableDirectory() / CABBIRD_TEXT(L"DamageReplay");
     const unitymem::AnalyzerConfig config =
         unitymem::AnalyzerConfig::Load(runtime_root / CABBIRD_TEXT(L"cabbird.ini"));
     const auto launcher_configuration = cabbird::launcher::LoadLauncherConfiguration(
@@ -3690,7 +3690,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR command_line, int) {
     const int initial_y = work.top + (work_height - initial_height) / 2;
     const HWND window = CreateWindowExW(
         cabbird::launcher::kDesktopWindowExtendedStyle, window_class.lpszClassName,
-        CABBIRD_TEXT(L"Special Kibo Markers").c_str(),
+        CABBIRD_TEXT(L"DamageReplay").c_str(),
         cabbird::launcher::kDesktopWindowStyle, initial_x, initial_y,
         initial_width, initial_height,
         nullptr, nullptr, instance, nullptr);

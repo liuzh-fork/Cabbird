@@ -261,9 +261,9 @@ void Bundle(const fs::path& input, const fs::path& output_file) {
               << " bytes=" << result.bytes << '\n';
 }
 void Usage() {
-    std::cerr << "usage:\n  special-kibo-markers-plugin validate <package-dir>\n"
-                 "  special-kibo-markers-plugin pack <package-dir> --output <directory>\n"
-                 "  special-kibo-markers-plugin bundle <packed-package-dir> --output <file.cabbird-package>\n";
+    std::cerr << "usage:\n  damage-replay-plugin validate <package-dir>\n"
+                 "  damage-replay-plugin pack <package-dir> --output <directory>\n"
+                 "  damage-replay-plugin bundle <packed-package-dir> --output <file.cabbird-package>\n";
 }
 }  // namespace
 
@@ -281,7 +281,7 @@ int wmain(int argc, wchar_t** argv) {
         Usage();
         return 1;
     } catch (const std::exception& error) {
-        std::cerr << "special-kibo-markers-plugin: " << error.what() << '\n';
+        std::cerr << "damage-replay-plugin: " << error.what() << '\n';
         return 2;
     }
 }

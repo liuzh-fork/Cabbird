@@ -140,7 +140,7 @@ int wmain(int argc, wchar_t** argv) {
     const auto exe_dir = ExecutableDirectory();
     // Cabbird.Core.dll is the framework entry point, and it exports all five core_api.h
     // entry points.
-    std::filesystem::path dll_path = exe_dir / L"SpecialKiboMarkers.Core.dll";
+    std::filesystem::path dll_path = exe_dir / L"DamageReplay.Core.dll";
     std::filesystem::path log_dir = exe_dir / L"logs";
     std::filesystem::path launcher_path = kDefaultLauncher;
     std::wstring target = kDefaultTarget;
