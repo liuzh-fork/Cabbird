@@ -6,11 +6,10 @@ unset(CABBIRD_PLUGIN_ROOT)
 
 if(CABBIRD_BUILD_BUILTIN_PLUGINS)
     set(CABBIRD_PLUGIN_INSTALL_ROOT "SpecialKiboMarkers/plugins")
-    cabbird_add_plugin(SpecialKiboMarkers
-        SOURCES plugins/SpecialKiboMarkers/plugin.cpp plugins/SpecialKiboMarkers/map_scan.cpp
-        MANIFEST plugins/SpecialKiboMarkers/manifest.json
-        PACKAGE_NAME SpecialKiboMarkers)
-    target_link_libraries(SpecialKiboMarkers PRIVATE nlohmann_json::nlohmann_json)
+    cabbird_add_plugin(DamageReplay
+        SOURCES plugins/DamageReplay/plugin.cpp
+        MANIFEST plugins/DamageReplay/manifest.json
+        PACKAGE_NAME DamageReplay)
 endif()
 
 get_property(CABBIRD_BUILTIN_PLUGIN_TARGETS GLOBAL PROPERTY CABBIRD_RELEASE_PLUGIN_TARGETS)

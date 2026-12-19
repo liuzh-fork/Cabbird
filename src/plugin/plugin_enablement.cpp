@@ -134,7 +134,7 @@ PluginEnablementStore::Resolve(const PluginCatalogSnapshot& catalog) const {
     std::map<std::string, PluginEnablementDecision, std::less<>> decisions;
     for (const auto& entry : catalog.Entries()) {
         if (!entry.manifest) continue;
-        const bool enabled = entry.manifest->id == "cabbird.special-kibo-markers";
+        const bool enabled = entry.manifest->id == "cabbird.damage-replay";
         decisions[entry.manifest->id] = {
             enabled, false, enabled ? "built-in plugin" : "not included in this edition"};
     }
